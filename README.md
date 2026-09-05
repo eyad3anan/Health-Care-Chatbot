@@ -64,7 +64,7 @@ Health-Care-Chatbot/
 
 ### Step 1: Clone the Repository
 ```bash
-git clone https://github.com/malishilpa9119/Health-Care-Chatbot.git
+git clone <your-repository-url>
 cd Health-Care-Chatbot
 ```
 
