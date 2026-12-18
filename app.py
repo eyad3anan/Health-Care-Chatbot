@@ -1,6 +1,5 @@
 from flask import Flask, render_template, jsonify, request, session
 from src.helper import download_hugging_face_embeddings
-from langchain_pinecone import PineconeVectorStore
 # from langchain_openai import ChatOpenAI
 from langchain_groq import ChatGroq
 from langchain.chains import create_retrieval_chain
@@ -11,7 +10,7 @@ from langchain.chains.history_aware_retriever import create_history_aware_retrie
 from dotenv import load_dotenv
 from openai import OpenAI
 from src.agent import build_medical_agent, ask_agent
-from src.retriever import build_hybrid_retriever
+from src.retriever import build_hybrid_retriever, INDEX_PATH
 from src.prompt import *
 import os
 import base64
@@ -24,27 +23,12 @@ app.secret_key = os.urandom(24)
 
 load_dotenv()
 
-PINECONE_API_KEY=os.environ.get('PINECONE_API_KEY')
-GROQ_API_KEY=os.environ.get('GROQ_API_KEY')
-
-os.environ["PINECONE_API_KEY"] = PINECONE_API_KEY
-os.environ["GROQ_API_KEY"] = GROQ_API_KEY
-
-
 embeddings = download_hugging_face_embeddings()
 
-index_name = "health-care-chatbot"
-docsearch = PineconeVectorStore.from_existing_index(
-    index_name=index_name,
-    embedding=embeddings
-)
-
-
-# retriever = docsearch.as_retriever(search_type="similarity", search_kwargs={"k":3})
-retriever = build_hybrid_retriever(index_name=index_name, embeddings=embeddings)
+retriever = build_hybrid_retriever(index_name=INDEX_PATH, embeddings=embeddings)
 
 # chatModel = ChatOpenAI(model="gpt-4o-mini")
-chatModel = ChatGroq(model_name="llama-3.3-70b-versatile")
+chatModel = ChatGroq(model_name="openai/gpt-oss-120b")  # llama-3.3-70b-versatile was retired by Groq
 
 # build the LangGraph agent
 agent = build_medical_agent(retriever, chatModel)

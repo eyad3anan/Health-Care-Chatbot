@@ -209,3 +209,5 @@ __marimo__/
 
 # Research notebooks (dev only)
 research/
+# Local Chroma vector database built by store_index.py
+chroma_db/

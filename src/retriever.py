@@ -2,7 +2,10 @@ from langchain_community.retrievers import BM25Retriever
 from langchain.retrievers import EnsembleRetriever, ContextualCompressionRetriever
 from langchain.retrievers.document_compressors import CrossEncoderReranker
 from langchain_community.cross_encoders import HuggingFaceCrossEncoder
-from langchain_pinecone import PineconeVectorStore
+from langchain_chroma import Chroma
+
+INDEX_PATH = "chroma_db"  # Chroma folder built by store_index.py
+COLLECTION_NAME = "health-care-chatbot"
 
 # Reuse YOUR existing helper functions (same ones store_index.py uses)
 from src.helper import (
@@ -86,8 +89,14 @@ def build_hybrid_retriever(
     if embeddings is None:
         embeddings = download_hugging_face_embeddings()
 
-    # --- Dense: your existing Pinecone index (NO re-indexing needed) ---
-    vectorstore = PineconeVectorStore.from_existing_index(index_name=index_name, embedding=embeddings) 
+    # --- Dense: local vector index saved by store_index.py ---
+    # Chroma indexes the vectors with HNSW (approximate nearest-neighbour search), set to cosine in store_index.py.
+    vectorstore = Chroma(
+        collection_name=COLLECTION_NAME,
+        embedding_function=embeddings,
+        persist_directory=index_name,
+        create_collection_if_not_exists=False,  # fail loudly if store_index.py hasn't been run
+    )
     dense_retriever = vectorstore.as_retriever(search_kwargs={"k": k}) 
     # This is the part that takes the user's query and finds chunks with a similar meaning using the 384-dimensional embeddings.
 
